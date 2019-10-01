@@ -7,5 +7,5 @@ npx lerna version --conventional-commits --create-release-type
 git checkout develop
 git pull origin develop
 git merge master --no-ff
-git pull
+git push
 ```
