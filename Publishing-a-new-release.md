@@ -1,7 +1,7 @@
 ```bash
 git checkout master
 git pull origin master
-git merge origin develop
+git merge origin/develop
 npx lerna version --conventional-commits --create-release-type --yes
 git checkout develop
 git pull origin develop
