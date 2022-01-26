@@ -1,0 +1,283 @@
+# Conventions
+
+## TypeScript
+
+### General tips
+
+#### Don't use CommonJS features
+
+The `require` function and the `module` object are CommonJS features, and should not be mixed with ES modules constructs like `import` and `export`. We prefer ES modules because they are more portable and easier to use. The drawback is that you cannot do "synchronous conditional imports" as you can in CommonJS:
+
+```ts
+// commonjs.ts
+
+// It works
+if (condition) {
+  const foo = require('foo');
+  module.exports = foo;
+} else {
+  module.exports = {};
+}
+```
+
+```ts
+// esmodule.ts
+
+// This is invalid and will not compile
+if (condition) {
+  import foo from 'foo';
+  export default foo;
+} else {
+  export default {};
+}
+```
+
+#### Prefer `import type` over `import`
+
+The `import` statement is common to both JavaScript and TypeScript, and it's relevant during runtime. If your code is being bundled, the imported module output code (the original JavaScript one or the one transpiled from TypeScript) will end up in the bundle. This is not what you want sometimes. However, `import type` is only available in TypeScript compilation.
+
+```ts
+// Foo.ts
+export class Foo {
+  bar: string;
+
+  constructor(bar: string) {
+    this.bar = bar;
+  }
+}
+```
+
+```ts
+// Bar.ts
+export class Bar {
+  foo: Foo;
+
+  constructor(foo: Foo) {
+    this.foo = foo;
+  }
+}
+```
+
+```ts
+// index.ts
+import { Foo } from './Foo';
+import type { Bar } from './Bar';
+
+declare const foo: Foo;
+declare const bar: Bar;
+```
+
+```js
+// index.js (transpiled from index.ts)
+import { Foo } from './Foo';
+```
+
+#### Know the difference between `type` and `interface`
+
+The `interface` construct is a TypeScript construct that is similar to the `class` construct in JavaScript. The difference is that `interface` is a type declaration, and `class` is a class declaration.
+
+```ts
+interface IThing {
+  prop: string;
+  method(): void;
+}
+
+class Thing implements IThing {
+  public prop = 'foo';
+
+  method(): void {
+    console.log('bar');
+  }
+}
+```
+
+The `type` construct is a TypeScript construct similar to the `interface` construct.
+
+```ts
+type IThing = {
+  prop: string;
+  method(): void;
+};
+
+class Thing implements IThing {
+  public prop = 'foo';
+
+  method(): void {
+    console.log('bar');
+  }
+}
+```
+
+However, the `type` construct is less restrictive than the `interface` construct. For example, the `type` construct allows you to declare a union type:
+
+```ts
+type Foo = string | number;
+```
+
+Despite the fact [`interface` was lighter weight for `tsc`](https://ncjamieson.com/prefer-interfaces/), it's still a good idea to use `type` when you're not dealing with a class. They also are different when generic types are involved. For example, the `interface` construct allows you to declare a generic type:
+
+```ts
+interface IFoo<T> {
+  prop: T;
+}
+```
+
+But `type` allows it too and, combined with conditional types, can make the whole type structure change:
+
+```ts
+type Foo<T> = T extends string
+  ? { foo: number; }
+  : { bar: number; };
+```
+
+This makes it possible to use the `type` construct in a more flexible way than the `interface` construct.
+
+#### Don't use classes as namespaces
+
+Absolutely don't do this:
+
+```ts
+// foo.ts
+class Foo {
+  bar(): void {
+    // ...
+  }
+}
+
+export const foo = new Foo();
+
+// index.ts
+import { foo } from './foo';
+
+foo.bar();
+```
+
+if the `foo` singleton is just a namespace holding functions and variables. Instead, consider using the module as the singleton:
+
+```ts
+// foo.ts
+export function bar(): void {
+  // ...
+}
+
+// index.ts
+import * as foo from './foo';
+
+foo.bar();
+```
+
+The **only** valid use case for using a class as a namespace is when you want to hold state inside the singleton:
+
+```ts
+// foo.ts
+class Foo {
+  baz: number;
+
+  bar(): void {
+    // ... do stuff referencing and mutating `this.baz`
+  }
+}
+
+export const foo = new Foo();
+
+// index.ts
+import { foo } from './foo';
+
+foo.bar();
+```
+
+It makes sense here because a class is the perfect abstraction for encapsulating state and exposing a restricted interface to mutate it.
+
+#### Don't use `any`. Ever. (Unless it's in a constraint)
+
+The mental model to follow here should be:
+
+* `unknown` is the universal type, representing all possible values.
+* `any` is not really a type, but a mechanism to express that `tsc` should not perform any type checking.
+
+Using `any` is a bad practice as it implies that you are not aware of the type of the value you're dealing with **and that you don't care**. At least `unknown` requires type narrowing, which is a good thing.
+
+```ts
+declare const foo: any;
+
+foo.bar(); // no compilation error
+
+declare const bar: unknown;
+
+bar.baz(); // compilation error
+
+const hasBaz = (bar: unknown): bar is { baz(): void } => // type guard
+  typeof bar === 'object' && bar !== null && 'baz' in bar && (typeof (bar as { baz: unknown }).baz === 'function')
+
+if (hasBaz(bar)) {
+  bar.baz(); // no compilation error
+}
+```
+
+The notable exception to this rule is when you're dealing with a generic type constraint like a function:
+
+```ts
+type X<F> = F extends (x: unknown) => void ? true : false;
+type Y<F> = F extends (x: any) => void ? true : false;
+
+type A = X<(x: string) => void>; // `false`, because x is not `unknown`
+type B = Y<(x: string) => void>; // `true`, because x is anything
+```
+
+
+### Migrating from JavaScript
+
+#### TypeScript is a superset of JavaScript
+
+When migrating from JavaScript to TypeScript, you can use the same syntax as JavaScript. Mostly of the errors from `tsc` and `eslint` are there just to make sure you are doing the right thing and can be ignored. As someone suggested on the internet, "just massage the code until you make it work".
+
+#### JSDoc
+
+If `allowJs` is set to `true` in the `tsconfig.json` file, you can use JSDoc comments to document types on your JavaScript code, which is particularly useful when you are migrating from JavaScript to TypeScript in stages and `tsc` is not able to infer types. Consider the following JavaScript code:
+
+```js
+export const foo = {
+  bar: 'baz'
+};
+
+foo.qux = 'quux';
+```
+
+`tsc` will infer the type of `foo` to be `{ bar: string }` and ignore the `qux` property. To fix this, you can add the following JSDoc comment to the `module.js` file:
+
+
+```js
+/**
+ * @typedef {Object} Foo
+ * @property {string} bar
+ * @property {string} qux
+ */
+export const foo = {
+  bar: 'baz'
+};
+
+foo.qux = 'quux';
+```
+
+Alternatively, you can use `@type` and a syntax closer to the `type` construct in TypeScript:
+
+```js
+/**
+ * @type {{ bar: string; qux: string }}
+ */
+export const foo = {
+  bar: 'baz'
+};
+
+foo.qux = 'quux';
+```
+
+#### At least try to declare a `*.d.ts` file
+
+We know that migrating huge JavaScript modules to TypeScript is a hassle. However, it's also a good idea to have a `*.d.ts` file for your module. This file is used by TypeScript to resolve imports and exports, as they are the "interface of a module". Sometimes the size of a module is code smell, indicating that it's better to split it into smaller modules. Writing a `*.d.ts` file makes it easier to plan and to understand the structure of your module than inserting JSDoc comments, therefore it's the recommended way start converting your JavaScript modules to TypeScript.
+
+```ts
+// hugeModule.d.ts
+export function foo(): void; // maybe it will be placed in another module
+export function bar(): void; // maybe it will be placed in another module
+```
