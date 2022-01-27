@@ -281,3 +281,106 @@ We know that migrating huge JavaScript modules to TypeScript is a hassle. Howeve
 export function foo(): void; // maybe it will be placed in another module
 export function bar(): void; // maybe it will be placed in another module
 ```
+
+## React
+
+> Most of the recommendations here are based on [Alex Kondov's Tao of React](https://alexkondov.com/tao-of-react/).
+
+### Components
+
+#### Prefer functional components
+
+Class components were introduced in React to take advantage of the syntactic sugar of JavaScript classes for representing state and effects tied to the component lifecycle. The two major drawbacks of class components are:
+
+  * they are verbose;
+  * they misuse the inheritance mechanism of `extends` and `super`.
+
+Hooks introduced a new way to declare state and effects whilst still addressing that the core of a component is the render function without the inconvenience of having to use classes.
+
+#### Declare one component per file
+
+[Colocation](https://kentcdodds.com/blog/colocation) is a great concept, but we don't apply it when it comes to React components in a single file. There are several reasons for this, but the most important one is that we have seen people abusing it in the past. It can start with a simple modal component as companion of a page component and ending up in a mess of components.
+
+#### Name components
+
+Not naming a component is a common mistake that leads to longer debugging time: the error stack becomes not very helpful and traversing components on React Dev Tools is a pain.
+
+There two ways to name a component:
+
+  1. writing a non-anonymous function:
+      ```ts
+      const Foo = () => {
+        return <div>Foo</div>;
+      };
+
+      console.log('The component name is:', Foo.name);
+      ```
+  2. using the `displayName` property:
+      ```ts
+      const Foo = memo(() => {
+        return <div>Foo</div>;
+      });
+
+      Foo.displayName = 'Foo'; // `Foo.name` is `undefined`
+
+      console.log('The component name is:', Foo.displayName);
+      ```
+
+#### Use default export (at the bottom of the file)
+
+It follows from the previous rule as modules only declare one component that it can be exported as default. Most of time we prefer using named exports, but provides a more readable code when using HOCs like `memo` and `forwardRef` and it ties nicely to `lazy`.
+
+```ts
+// Component.tsx
+
+import { memo } from 'react';
+
+type ComponentProps = {
+  name: string;
+};
+
+// It is NOT a anonymous function
+const Component = (props: ComponentProps) => {
+  return <div>Hello, {props.name}</div>;
+};
+
+export default memo(Component); // the component name is preserved
+```
+
+```ts
+// index.ts
+
+import { lazy } from 'react';
+
+const Component = lazy(() => import('./Component'));
+```
+
+The same example based on named exports is less readable:
+
+```ts
+// Component.tsx
+
+import { memo } from 'react';
+
+type ComponentProps = {
+  name: string;
+};
+
+// It is a anonymous function
+export const Component = memo((props: ComponentProps) => {
+  return <div>Hello, {props.name}</div>;
+});
+
+Component.displayName = 'Component'; // needed for React Dev Tools
+```
+
+```ts
+// index.ts
+
+import { lazy } from 'react';
+
+const Component = lazy(async () => {
+  const { Component } = await import('./Component');
+  return { default: Component }; // you need to reconstruct the default export
+});
+```
