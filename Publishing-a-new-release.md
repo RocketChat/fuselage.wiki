@@ -11,7 +11,7 @@ git checkout master
 ```bash
 git pull origin master
 ```
-Merge with develop without [fast forward](https://i.stack.imgur.com/rTxx9.png){:target="_blank"}:
+Merge with develop without [fast forward](https://i.stack.imgur.com/rTxx9.png):
 ```bash
 git merge --no-ff origin/develop
 ```
@@ -23,7 +23,7 @@ _Optional step to verify changes with flag `dry-run`:_
 ```bash
 yarn bump --commit --tag --dry-run
 ```
-Bumps and verifies new current version based on last commits, using [npm standard-version](https://www.npmjs.com/package/standard-version){:target="_blank"}
+Bumps and verifies new current version based on last commits, using [npm standard-version](https://www.npmjs.com/package/standard-version)
 ```bash
 yarn bump --commit --tag
 ```
