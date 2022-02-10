@@ -15,7 +15,7 @@ Merge with develop without [fast forward](https://i.stack.imgur.com/rTxx9.png):
 ```bash
 git merge --no-ff origin/develop
 ```
-Make sure to run yarn to assure all packages are properly installed:
+Make sure to run yarn to ensure all packages are properly installed:
 ```bash
 yarn 
 ```
@@ -35,7 +35,6 @@ Push to origin (remote):
 ```bash
 git push
 ```
-
 Steps to merge branch master into develop:
 ```bash
 git checkout develop
@@ -48,4 +47,9 @@ git merge master --no-ff
 ```
 ```bash
 git push
+```
+
+Push the new tag:
+```bash
+git push origin v[TAG_VERSION] # e.g: git push origin v0.31.3
 ```
