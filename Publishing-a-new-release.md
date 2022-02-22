@@ -33,7 +33,7 @@ git log
 ```
 Push to origin (remote):
 ```bash
-git push
+git push --follow-tags
 ```
 Steps to merge branch master into develop:
 ```bash
