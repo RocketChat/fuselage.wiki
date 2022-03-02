@@ -38,18 +38,7 @@ git push --follow-tags
 Steps to merge branch master into develop:
 ```bash
 git checkout develop
-```
-```bash
 git pull origin develop
-```
-```bash
 git merge master --no-ff
-```
-```bash
 git push
-```
-
-Push the new tag:
-```bash
-git push origin v[TAG_VERSION] # e.g: git push origin v0.31.3
 ```
