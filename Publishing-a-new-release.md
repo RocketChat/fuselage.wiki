@@ -1,3 +1,5 @@
+**Before starting publishing a new release, make sure to test the latest development branch in Rocket.Chat to check and prevent possible issues.**
+
 First of all, you need to have `GH_TOKEN` environment variable set in your terminal:
 
 > GH_TOKEN (required) - Your GitHub authentication token (under Settings > Developer settings > Personal access tokens).
