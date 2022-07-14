@@ -65,7 +65,7 @@ cd -
 <details>
 <summary>Why not use `yarn link`?</summary>
 
-Usually the same result could be achieved through `yarn link` command, but it appears that Yarn prefers the `portal:` protocol and it's not suited for this usage as some dependencies between the worktrees collide:
+Usually the same result could be achieved through `yarn link` command, but it appears that Yarn prefers the `portal:` protocol ([source](https://yarnpkg.com/features/protocols)) and it's not suited for this usage as some dependencies between the worktrees collide:
 
 ```sh
 yarn link ../fuselage/packages/fuselage                                                                                                                                                                                    26581ms 
