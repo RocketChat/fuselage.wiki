@@ -384,3 +384,31 @@ const Component = lazy(async () => {
   return { default: Component }; // you need to reconstruct the default export
 });
 ```
+
+#### Extract helper functions
+
+One perceived downside to the introduction of React Hooks is that people often tend to declare helper functions inside the component because you don't need to pass arguments, just hold variables from the scope above:
+
+```ts
+const Component = () => {
+  const value = useMyHook();
+
+  const isValueOK = () => value === 'OK';
+
+  return isValueOK() ? <>OK</> : null;
+};
+```
+
+Usually good helper functions are [pure](https://en.wikipedia.org/wiki/Pure_function) (therefore easier to debug) and by binding variables into the helper's scope you're making it impure. Additionally, each rendering redeclares the function value, which is cheap in terms of CPU/memory, but at the same time you may find yourself in the situation of depending of `useCallback` and other techniques to avoid re-rendering child components receiving your helper as a prop.
+
+Here's the ideal case:
+
+```ts
+const isValueOK = (value) => value === 'OK';
+
+const Component = () => {
+  const value = useMyHook();
+
+  return isValueOK(value) ? <>OK</> : null;
+};
+```
