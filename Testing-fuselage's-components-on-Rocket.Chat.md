@@ -59,7 +59,6 @@ cd Rocket.Chat
 yarn unlink --all ../fuselage
 cd -
 ```
-
 ### Notes
 
 <details>
@@ -82,3 +81,25 @@ yarn link ../fuselage/packages/fuselage                                         
 ➤ YN0000: Failed with errors in 0s 398ms
 ```
 </details>
+
+# Technique 2: Already merged PR
+
+Usually, the versions kept on the core package (Rocket.Chat) are set to `@next`. This means that merged PR's that were merged to develop and wen't through the CI/CD (usually takes a few minutes after merge) are released as a `-dev` version. Unfortunately, running `yarn install` doesn't always update packages set to @next. This means that to test this new version, the following has to be done.
+
+### On Core repository root, run:
+
+Clean 'node_modules':
+
+`find . -name 'node_modules' -type d -prune -exec rm -rf '{}' + `
+
+Clean yarn cache:
+
+`yarn cache clean --all`
+
+Install packages and build modules:
+
+`yarn && yarn build`
+
+It may take some extra time but ensures the package installed will be the correct, newer version.
+
+
