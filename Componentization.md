@@ -47,6 +47,9 @@ Guarantee that all the planned behaviors be covered by unit tests
 
 <img width="610" alt="Screen Shot 2022-08-23 at 17 37 36" src="https://user-images.githubusercontent.com/27704687/186260845-4c673c42-e45e-43f8-bf50-1ebf769d7635.png">
 
+### Avoid Box Component
+The usage of `Box` is recommended for Simple or Complex Components **mainly** (save the cases when we need to quickly prototype a component) on the Application Level as it's a wildcard component, for simple components, we suggest avoiding it and build the component using HTML tags
+
 ## Complex Components 
 A mix of simple components results in a complex component
 
