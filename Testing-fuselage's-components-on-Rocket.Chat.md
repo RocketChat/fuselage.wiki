@@ -88,9 +88,10 @@ Usually, the versions kept on the core package (Rocket.Chat) are set to `@next`.
 
 ### On Core repository root, run:
 
-Clean 'node_modules':
+Clean 'node_modules' and 'yarn.lock':
 
 `find . -name 'node_modules' -type d -prune -exec rm -rf '{}' + `
+`rm -rf ./yarn.lock`
 
 Clean yarn cache:
 
