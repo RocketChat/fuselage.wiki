@@ -64,7 +64,7 @@ cd -
 <details>
 <summary>Why not use `yarn link`?</summary>
 
-Usually the same result could be achieved through `yarn link` command, but it appears that Yarn prefers the `portal:` protocol ([source](https://yarnpkg.com/features/protocols)) and it's not suited for this usage as some dependencies between the worktrees collide:
+Usually, the same result could be achieved through the `yarn link` command, but it appears that Yarn prefers the `portal:` protocol ([source](https://yarnpkg.com/features/protocols)) and it's not suited for this usage as some dependencies between the worktrees collide:
 
 ```sh
 yarn link ../fuselage/packages/fuselage                                                                                                                                                                                    26581ms 
@@ -105,3 +105,32 @@ Install packages and build modules:
 It may take some extra time but ensures the package installed will be the correct, newer version.
 
 
+# Technique 3: Before the Fuselage Pull Request is merged
+
+If you want to test your `fuselage/{package}` code in [Rocket.Chat main repository](https://github.com/RocketChat/Rocket.Chat) you can also use this technique: create a symbolic link (symlink) to a `fuselage/{package}` at Rocket.Chat main repository.
+
+### On Core repository root, run:
+
+1. Install dependencies and build packages:
+
+```bash
+yarn && yarn build
+```
+
+2. Create a symlink to `fuselage/{package}` at meteor `node_modules`
+
+```bash
+yarn && yarn build
+cd apps/meteor/node_modules/@rocket.chat # To find meteor node_modules/@rocket.chat directory where the fuselage packages are installed
+rm -rf {package} # Where {package} is the name of fuselage package, e.g: fuselage, message-parser, ui-kit, icons and others...
+ln -s ../../../../../fuselage/packages/{package} ./{package} # Where {package} is the name of fuselage package and the path needs to aligned to your project location
+```
+
+3. Go back to main repository root and start the server:
+
+```bash
+yarn dev
+```
+> :warning: Be careful when running `yarn dsv` to start only the **meteor** project because the desired package could be used by other packages besides **meteor** and could impact the outcome
+
+After this steps you should be able to see the changes in your application.
