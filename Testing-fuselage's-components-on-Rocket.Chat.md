@@ -25,7 +25,7 @@ Run `webpack` in watch mode on `@rocket.chat/fuselage`:
 
 ```sh
 cd fuselage/packages/fuselage
-yarn webpack --mode development --watch
+yarn start
 cd -
 ```
 
